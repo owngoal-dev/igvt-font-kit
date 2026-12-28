@@ -13,7 +13,9 @@ Add `https://apt.owngoal.dev/` to your package manager and install **@TITLE@**, 
 | rootless | `iphoneos-arm64` |
 | roothide | `iphoneos-arm64e` |
 
-Then open Settings in iGhostVT and choose **@TITLE@** under **Font**. Removing the package returns the terminal to its default font.
+Without a package manager, download `@NAME@.igvtfont.zip` from [Releases](https://github.com/owngoal-dev/igvt-font-@NAME@/releases), extract it in Files and open the `.igvtfont` file. iGhostVT installs it.
+
+Then open Settings in iGhostVT and choose **@TITLE@** under **Font**. Removing the font returns the terminal to its default one.
 
 ## Build
 
@@ -23,7 +25,7 @@ Then open Settings in iGhostVT and choose **@TITLE@** under **Font**. Removing t
 python3 ../igvt-font-kit/scripts/build.py
 ```
 
-A tag `vX.Y.Z` that matches `packageVersion` in `font.json` builds and releases both packages.
+A tag `vX.Y.Z` that matches `packageVersion` in `font.json` builds and releases both packages and the bundle.
 
 ## License
 

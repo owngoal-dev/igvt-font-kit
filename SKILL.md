@@ -12,7 +12,8 @@ Needs `dpkg-deb`, `fc-scan` (fontconfig) and ImageMagick 7: `brew install dpkg f
 ## The contract with iGhostVT
 
 - A package installs one bundle, `<name>.igvtfont`, into `/usr/share/ighostvt/fonts/`, under `/var/jb` on rootless and with no prefix on roothide. [`FORMAT.md`](FORMAT.md) describes the bundle. The build writes its manifest from `font.json`; never write one by hand.
-- iGhostVT shows Font in Settings only when it finds a font there.
+- Without a package manager, a person downloads `<name>.igvtfont.zip`, extracts it in Files and opens the `.igvtfont`; iGhostVT installs it and can remove it again.
+- iGhostVT shows Font in Settings only when it finds a font in either place.
 - There are no maintainer scripts. iGhostVT looks again when it comes to the front.
 
 ## Add a font
@@ -33,8 +34,8 @@ Needs `dpkg-deb`, `fc-scan` (fontconfig) and ImageMagick 7: `brew install dpkg f
 
    `--minimum-app` is the first iGhostVT release that loads fonts; take it from another font repository's `font.json`.
 4. **Read what it made.** Compare the digest in `font.json` with the one the project publishes. Look at `docs/icon.png`: the letters are centred and clear of the ghost. Improve `description` in `font.json` if the font has something to say; its lines are at most 76 characters.
-5. **Build it**, from the font repository: `python3 ../igvt-font-kit/scripts/build.py`. It refuses a proportional font, a second family, a missing license, and a bundle or package that holds anything `font.json` does not list. `--zip` also makes `build/<name>.igvtfont.zip`, the bundle by itself; releases do not include it.
-6. **Try it** on a rootless and a roothide device: Font appears in Settings, the four styles and any Chinese line up, and removing the package brings the default font back.
+5. **Build it**, from the font repository: `python3 ../igvt-font-kit/scripts/build.py`. It refuses a proportional font, a second family, a missing license, and a bundle or package that holds anything `font.json` does not list. The packages and the zip of the bundle land in `build/packages`.
+6. **Try it** on a rootless and a roothide device: Font appears in Settings, the four styles and any Chinese line up, and removing the package brings the default font back. Then open the `.igvtfont` from the zip in Files, and remove that font in iGhostVT.
 
 ## Publish
 

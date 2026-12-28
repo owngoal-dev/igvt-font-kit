@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Build the font repository in the current directory: its .igvtfont bundle, and a rootless and a roothide package of it.
+"""Build the font repository in the current directory: its .igvtfont bundle as a zip, a rootless and a roothide package.
 
-Everything comes from its font.json. The packages, SHA256SUMS and release-notes.md land in build/packages.
+Everything comes from its font.json. All three, SHA256SUMS and release-notes.md land in build/packages.
 FORMAT.md describes the bundle.
 """
 
-import argparse
 import hashlib
 import plistlib
 import re
@@ -52,6 +51,8 @@ NOTES = """\
 | --- | --- |
 | rootless | `{package}_{packageVersion}_iphoneos-arm64.deb` |
 | roothide | `{package}_{packageVersion}_iphoneos-arm64e.deb` |
+
+Without a package manager, download `{name}.igvtfont.zip`, extract it in Files and open the `.igvtfont` file. iGhostVT installs it.
 
 Needs iGhostVT {minimumApp} or later. Choose the font in iGhostVT's Settings, under Font.
 
@@ -208,9 +209,9 @@ def verify_package(bundle, architecture, folder, deb):
         fail(f"{deb.name} installs {sorted(installed)}, not {sorted(expected)}")
 
 
-def zip_bundle(bundle):
-    """The bundle as one file, to hand to someone without a package manager."""
-    output = bundle.with_name(bundle.name + ".zip")
+def zip_bundle(bundle, packages):
+    """The bundle as one file, which extracts to the bundle itself, for installing it without a package manager."""
+    output = packages / f"{bundle.name}.zip"
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(bundle.iterdir()):
             archive.write(path, f"{bundle.name}/{path.name}")
@@ -218,10 +219,6 @@ def zip_bundle(bundle):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--zip", action="store_true", help="also make build/<name>.igvtfont.zip, which no release includes")
-    options = parser.parse_args()
-
     repository = Path.cwd()
     font = load(repository)
     check_configuration(font)
@@ -235,11 +232,10 @@ def main():
     shutil.rmtree(packages, ignore_errors=True)
     packages.mkdir()
     built = [package(font, bundle, architecture, packages) for architecture in LAYOUTS]
-    (packages / "SHA256SUMS").write_text("".join(f"{sha256(deb)}  {deb.name}\n" for deb in built))
+    built.append(zip_bundle(bundle, packages))
+    (packages / "SHA256SUMS").write_text("".join(f"{sha256(file)}  {file.name}\n" for file in built))
     (packages / "release-notes.md").write_text(
         NOTES.format_map(font | {"package": package_id(font["name"])}), encoding="utf-8")
-    if options.zip:
-        built.append(zip_bundle(bundle))
     for file in built:
         print(f"{file.relative_to(repository)}: {file.stat().st_size / 1_000_000:.1f} MB")
 

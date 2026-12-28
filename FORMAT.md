@@ -12,7 +12,14 @@ maple-mono-cn.igvtfont/
   LICENSE.txt
 ```
 
-iGhostVT reads the bundles in `/usr/share/ighostvt/fonts/` of the bootstrap it is installed in. That is `/var/jb/usr/share/ighostvt/fonts/` on rootless.
+## Where iGhostVT finds it
+
+| Installed by | Folder | Removed by |
+| --- | --- | --- |
+| A package | `/usr/share/ighostvt/fonts/` of the bootstrap; `/var/jb/usr/share/ighostvt/fonts/` on rootless | The package manager |
+| Opening the `.igvtfont` in iGhostVT | `Library/Application Support/iGhostVT/Fonts/` of the app | iGhostVT |
+
+A release has the bundle as `<name>.igvtfont.zip`, which extracts to the bundle itself.
 
 ## `manifest.plist`
 

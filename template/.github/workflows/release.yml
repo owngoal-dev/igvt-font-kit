@@ -1,4 +1,4 @@
-# A tag vX.Y.Z builds both packages and releases them. Run by hand, it only builds them.
+# A tag vX.Y.Z builds both packages and the .igvtfont bundle and releases them. Run by hand, it only builds them.
 name: Release
 
 on:
