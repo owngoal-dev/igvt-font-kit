@@ -29,7 +29,7 @@ A property list with a dictionary at its root.
 | --- | --- | --- | --- |
 | `FormatVersion` | Integer | Yes | `1` |
 | `Identifier` | String | Yes | The bundle's name without `.igvtfont`, such as `maple-mono-cn` |
-| `Family` | String | Yes | The family name, exactly as every font file has it. It becomes Ghostty's `font-family` |
+| `Family` | String | Yes | The family name, exactly as every font file has it, without line breaks or control characters. It becomes Ghostty's `font-family` |
 | `Version` | String | Yes | The font's version as its project writes it, such as `7.9` |
 | `Files` | Array of strings | Yes | The font files to load. Names of files directly in the bundle, with no `/` and no `..` |
 | `License` | String | No | An SPDX identifier, such as `OFL-1.1` |

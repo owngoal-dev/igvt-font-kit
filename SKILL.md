@@ -27,7 +27,7 @@ Needs `dpkg-deb`, `fc-scan` (fontconfig) and ImageMagick 7: `brew install dpkg f
 
    ```sh
    python3 scripts/new-font.py https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMono-CN-unhinted.zip \
-     --name maple-mono-cn --version 7.9 --license OFL-1.1 --minimum-app 1.7.5-478 \
+     --name maple-mono-cn --version 7.9 --license OFL-1.1 --minimum-app 1.7.7-479 \
      --homepage https://github.com/subframe7536/maple-font --author "The Maple Mono Project Authors" \
      --summary "A rounded monospaced font with Chinese characters exactly two columns wide"
    ```

@@ -44,7 +44,7 @@ def main():
     parser.add_argument("--author", required=True, help="who made the font")
     parser.add_argument("--license", required=True, help="SPDX identifier, such as OFL-1.1")
     parser.add_argument("--summary", required=True, help="one line about the font, without a full stop")
-    parser.add_argument("--minimum-app", required=True, help="oldest iGhostVT that loads fonts, such as 1.7.5-478")
+    parser.add_argument("--minimum-app", required=True, help="oldest iGhostVT that loads fonts, such as 1.7.7-479")
     parser.add_argument("--family", help="which family, when the archive holds several")
     parser.add_argument("--output", type=Path, help="where to make it (default: beside this kit)")
     options = parser.parse_args()
