@@ -4,9 +4,10 @@ Makes and builds font packages for [iGhostVT](https://github.com/owngoal-dev/iGh
 
 | Path | What it is |
 | --- | --- |
+| [`FORMAT.md`](FORMAT.md) | The `.igvtfont` bundle that a package installs |
 | `scripts/new-font.py` | Makes a font repository from the archive its project publishes |
 | `scripts/render-icon.sh` | Draws the icon: "Aa" in the font, with the iGhostVT ghost |
-| `scripts/build.py` | Builds and checks the rootless and roothide packages |
+| `scripts/build.py` | Builds and checks the bundle and its rootless and roothide packages |
 | `.github/workflows/font.yml` | The release workflow every font repository calls |
 | `template/` | What a new font repository starts from |
 

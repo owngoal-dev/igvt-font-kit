@@ -11,8 +11,8 @@ Needs `dpkg-deb`, `fc-scan` (fontconfig) and ImageMagick 7: `brew install dpkg f
 
 ## The contract with iGhostVT
 
-- A package installs into `/usr/share/ighostvt/fonts/<name>/`, under `/var/jb` on rootless and with no prefix on roothide. iGhostVT looks there, and shows Font in Settings only when it finds a font.
-- iGhostVT writes the family name into Ghostty's `font-family`, so every file in a package is of one family.
+- A package installs one bundle, `<name>.igvtfont`, into `/usr/share/ighostvt/fonts/`, under `/var/jb` on rootless and with no prefix on roothide. [`FORMAT.md`](FORMAT.md) describes the bundle. The build writes its manifest from `font.json`; never write one by hand.
+- iGhostVT shows Font in Settings only when it finds a font there.
 - There are no maintainer scripts. iGhostVT looks again when it comes to the front.
 
 ## Add a font
@@ -22,18 +22,18 @@ Needs `dpkg-deb`, `fc-scan` (fontconfig) and ImageMagick 7: `brew install dpkg f
    - Take static fonts over a variable one, and unhinted over hinted: iOS ignores hinting.
    - Skip the Nerd Font build when there is another. Ghostty has those symbols built in, and they only make the package larger.
    - Four files are enough: regular, bold, italic, bold italic.
-3. **Make the repository.** `<name>` is the family in lower case with hyphens. A two-part version such as 7.9 becomes 7.9.0.
+3. **Make the repository.** `<name>` is the family in lower case with hyphens. The version is written as the font's project writes it; the package gets three numbers, so 7.9 becomes 7.9.0.
 
    ```sh
    python3 scripts/new-font.py https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMono-CN-unhinted.zip \
-     --name maple-mono-cn --version 7.9.0 --minimum-app 1.7.5-478 \
+     --name maple-mono-cn --version 7.9 --license OFL-1.1 --minimum-app 1.7.5-478 \
      --homepage https://github.com/subframe7536/maple-font --author "The Maple Mono Project Authors" \
      --summary "A rounded monospaced font with Chinese characters exactly two columns wide"
    ```
 
    `--minimum-app` is the first iGhostVT release that loads fonts; take it from another font repository's `font.json`.
 4. **Read what it made.** Compare the digest in `font.json` with the one the project publishes. Look at `docs/icon.png`: the letters are centred and clear of the ghost. Improve `description` in `font.json` if the font has something to say; its lines are at most 76 characters.
-5. **Build it**, from the font repository: `python3 ../igvt-font-kit/scripts/build.py`. It refuses a proportional font, a second family, a missing license, and a package whose contents are not exactly what `font.json` lists.
+5. **Build it**, from the font repository: `python3 ../igvt-font-kit/scripts/build.py`. It refuses a proportional font, a second family, a missing license, and a bundle or package that holds anything `font.json` does not list. `--zip` also makes `build/<name>.igvtfont.zip`, the bundle by itself; releases do not include it.
 6. **Try it** on a rootless and a roothide device: Font appears in Settings, the four styles and any Chinese line up, and removing the package brings the default font back.
 
 ## Publish
@@ -42,10 +42,10 @@ Order matters; each step depends on the one before.
 
 1. Create `owngoal-dev/igvt-font-<name>`, public, and push `main`. Turn on GitHub Pages for `main` and `/docs`: the package's icon is served from there.
 2. Run the Release workflow by hand. Without a tag it only builds.
-3. Push the tag `v<version>`. The workflow refuses it when the iGhostVT in `minimumApp` is not released.
+3. Push the tag `v<packageVersion>`. The workflow refuses it when the iGhostVT in `minimumApp` is not released.
 4. Only then add the repository to `manifest.json` in [owngoal-packages](https://github.com/owngoal-dev/owngoal-packages), with both architectures. Its build fails on a repository that has no release.
 5. Add the font to the list in this kit's `README.md`.
 
 ## Update a font
 
-Change `version`, `source.url` and `source.sha256` in `font.json`, build, then push the new tag. To package the same font again, add a number to the version: `7.9.0-1`.
+Change `version`, `packageVersion`, `source.url` and `source.sha256` in `font.json`, build, then push the new tag. To package the same font again, add a number to `packageVersion`: `7.9.0-1`.

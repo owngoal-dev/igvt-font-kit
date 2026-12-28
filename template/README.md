@@ -17,13 +17,13 @@ Then open Settings in iGhostVT and choose **@TITLE@** under **Font**. Removing t
 
 ## Build
 
-`font.json` names the font's archive, its digest and the files to package. The packaging itself is in [igvt-font-kit](https://github.com/owngoal-dev/igvt-font-kit); with it beside this repository, and `dpkg` and `fontconfig` installed:
+`font.json` names the font's archive, its digest and the files to package. They are installed as one [`.igvtfont` bundle](https://github.com/owngoal-dev/igvt-font-kit/blob/main/FORMAT.md), the same in both packages. The packaging itself is in [igvt-font-kit](https://github.com/owngoal-dev/igvt-font-kit); with it beside this repository, and `dpkg` and `fontconfig` installed:
 
 ```sh
 python3 ../igvt-font-kit/scripts/build.py
 ```
 
-A tag `vX.Y.Z` that matches `version` in `font.json` builds and releases both packages.
+A tag `vX.Y.Z` that matches `packageVersion` in `font.json` builds and releases both packages.
 
 ## License
 

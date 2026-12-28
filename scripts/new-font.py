@@ -39,14 +39,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url", help="https URL of a zip or tar archive, of one fixed version")
     parser.add_argument("--name", required=True, help="short name, such as maple-mono-cn")
-    parser.add_argument("--version", required=True, help="the font's version as X.Y.Z")
+    parser.add_argument("--version", required=True, help="the font's version as its project writes it, such as 7.9")
     parser.add_argument("--homepage", required=True, help="the font project's page")
     parser.add_argument("--author", required=True, help="who made the font")
+    parser.add_argument("--license", required=True, help="SPDX identifier, such as OFL-1.1")
     parser.add_argument("--summary", required=True, help="one line about the font, without a full stop")
     parser.add_argument("--minimum-app", required=True, help="oldest iGhostVT that loads fonts, such as 1.7.5-478")
     parser.add_argument("--family", help="which family, when the archive holds several")
     parser.add_argument("--output", type=Path, help="where to make it (default: beside this kit)")
     options = parser.parse_args()
+
+    numbers = options.version.split(".")
+    if len(numbers) > 3 or not all(number.isdecimal() for number in numbers):
+        fail(f"{options.version} is not a version of up to three numbers")
 
     repository = (options.output or KIT.parent / f"igvt-font-{options.name}").resolve()
     if repository.exists():
@@ -68,6 +73,7 @@ def main():
             "title": family,
             "family": family,
             "version": options.version,
+            "packageVersion": ".".join((numbers + ["0", "0"])[:3]),
             "minimumApp": options.minimum_app,
             "summary": options.summary,
             "description": [
@@ -78,7 +84,8 @@ def main():
             "homepage": options.homepage,
             "source": {"url": options.url, "sha256": sha256(archive)},
             "fonts": [str(path.relative_to(unpacked)) for path in fonts],
-            "license": str(license_file.relative_to(unpacked)) if license_file else "FONT-LICENSE.txt",
+            "license": options.license,
+            "licenseFile": str(license_file.relative_to(unpacked)) if license_file else "FONT-LICENSE.txt",
         }
 
     (repository / "font.json").write_text(json.dumps(font, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -94,4 +101,5 @@ def main():
         print("The archive has no license. Save the project's own as FONT-LICENSE.txt before building.")
 
 
-main()
+if __name__ == "__main__":
+    main()
