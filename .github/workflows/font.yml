@@ -1,0 +1,60 @@
+# Builds the packages of the font repository that calls it, and releases them when it runs for a tag.
+name: Font
+
+on:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the font repository
+        uses: actions/checkout@v4
+
+      - name: Check out igvt-font-kit
+        uses: actions/checkout@v4
+        with:
+          repository: owngoal-dev/igvt-font-kit
+          path: build/kit
+
+      # The apt source would otherwise offer a package that no one can install.
+      - name: Check the tag and that the iGhostVT it needs is out
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(jq -r .version font.json)"
+          app="$(jq -r .minimumApp font.json)"
+          [[ "$GITHUB_REF_NAME" == "v$version" ]] || {
+            echo "::error::The tag is $GITHUB_REF_NAME but font.json has the version $version"; exit 1; }
+          [[ "$(gh release view "v$app" --repo owngoal-dev/iGhostVT --json isDraft,isPrerelease \
+            --jq '.isDraft or .isPrerelease')" == false ]] || {
+            echo "::error::iGhostVT $app is not released yet"; exit 1; }
+
+      - name: Install fontconfig
+        run: sudo apt-get update -q && sudo apt-get install -yq fontconfig
+
+      - name: Build packages
+        run: python3 build/kit/scripts/build.py
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: build/packages
+          if-no-files-found: error
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "$(jq -r '"\(.title) \(.version)"' font.json)" \
+            --notes-file build/packages/release-notes.md \
+            build/packages/*.deb build/packages/SHA256SUMS

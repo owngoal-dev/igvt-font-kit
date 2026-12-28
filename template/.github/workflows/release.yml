@@ -1,0 +1,15 @@
+# A tag vX.Y.Z builds both packages and releases them. Run by hand, it only builds them.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]*.[0-9]*.[0-9]*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  font:
+    uses: owngoal-dev/igvt-font-kit/.github/workflows/font.yml@main

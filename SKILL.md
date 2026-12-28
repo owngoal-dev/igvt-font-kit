@@ -1,0 +1,51 @@
+---
+name: igvt-font-kit
+description: Package a monospaced font for the iGhostVT terminal on iOS as its own repository, igvt-font-<name>, with rootless and roothide debs, an icon, and a release workflow. Use when asked to add a font to iGhostVT, make an igvt-font package, update a packaged font to a new version, or redraw a font package's icon.
+---
+
+# igvt-font-kit
+
+One font, one repository, one package. A font repository holds `font.json`, an icon, a page and a workflow of a few lines; the font files themselves are downloaded at build time and never committed. The build is here, in `scripts/build.py`.
+
+Needs `dpkg-deb`, `fc-scan` (fontconfig) and ImageMagick 7: `brew install dpkg fontconfig imagemagick`.
+
+## The contract with iGhostVT
+
+- A package installs into `/usr/share/ighostvt/fonts/<name>/`, under `/var/jb` on rootless and with no prefix on roothide. iGhostVT looks there, and shows Font in Settings only when it finds a font.
+- iGhostVT writes the family name into Ghostty's `font-family`, so every file in a package is of one family.
+- There are no maintainer scripts. iGhostVT looks again when it comes to the front.
+
+## Add a font
+
+1. **Check the license.** It must allow redistribution, as the SIL Open Font License does. If it does not, or there is none, stop and say so. Files are packaged unmodified: many licenses reserve the font's name for unmodified files.
+2. **Pick the archive.** Use a release of a fixed version, never a "latest" URL.
+   - Take static fonts over a variable one, and unhinted over hinted: iOS ignores hinting.
+   - Skip the Nerd Font build when there is another. Ghostty has those symbols built in, and they only make the package larger.
+   - Four files are enough: regular, bold, italic, bold italic.
+3. **Make the repository.** `<name>` is the family in lower case with hyphens. A two-part version such as 7.9 becomes 7.9.0.
+
+   ```sh
+   python3 scripts/new-font.py https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMono-CN-unhinted.zip \
+     --name maple-mono-cn --version 7.9.0 --minimum-app 1.7.5-478 \
+     --homepage https://github.com/subframe7536/maple-font --author "The Maple Mono Project Authors" \
+     --summary "A rounded monospaced font with Chinese characters exactly two columns wide"
+   ```
+
+   `--minimum-app` is the first iGhostVT release that loads fonts; take it from another font repository's `font.json`.
+4. **Read what it made.** Compare the digest in `font.json` with the one the project publishes. Look at `docs/icon.png`: the letters are centred and clear of the ghost. Improve `description` in `font.json` if the font has something to say; its lines are at most 76 characters.
+5. **Build it**, from the font repository: `python3 ../igvt-font-kit/scripts/build.py`. It refuses a proportional font, a second family, a missing license, and a package whose contents are not exactly what `font.json` lists.
+6. **Try it** on a rootless and a roothide device: Font appears in Settings, the four styles and any Chinese line up, and removing the package brings the default font back.
+
+## Publish
+
+Order matters; each step depends on the one before.
+
+1. Create `owngoal-dev/igvt-font-<name>`, public, and push `main`. Turn on GitHub Pages for `main` and `/docs`: the package's icon is served from there.
+2. Run the Release workflow by hand. Without a tag it only builds.
+3. Push the tag `v<version>`. The workflow refuses it when the iGhostVT in `minimumApp` is not released.
+4. Only then add the repository to `manifest.json` in [owngoal-packages](https://github.com/owngoal-dev/owngoal-packages), with both architectures. Its build fails on a repository that has no release.
+5. Add the font to the list in this kit's `README.md`.
+
+## Update a font
+
+Change `version`, `source.url` and `source.sha256` in `font.json`, build, then push the new tag. To package the same font again, add a number to the version: `7.9.0-1`.
